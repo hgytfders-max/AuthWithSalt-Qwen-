@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    container_name: auth_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_NAME: auth_system
+      DB_USER: auth_user
+      DB_PASS: secret123
+    networks:
+      - auth_network
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: auth_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root456
+      MYSQL_DATABASE: auth_system
+      MYSQL_USER: auth_user
+      MYSQL_PASSWORD: secret123
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - auth_network
+    restart: unless-stopped
+
+networks:
+  auth_network:
+    driver: bridge
+
+volumes:
+  db_data:
